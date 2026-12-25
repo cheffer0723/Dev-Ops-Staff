@@ -1,240 +1,48 @@
-# Agency Swarm GitHub Template
+# Dev-Ops-Staff
 
-A production-ready template for deploying [Agency Swarm](https://github.com/VRSEN/agency-swarm) agencies with Docker containerization and automated deployment to the [Agencii](https://agencii.ai/) cloud platform.
+An [Agency Swarm](https://github.com/VRSEN/agency-swarm) agency with two agents, running on Claude through LiteLLM and deployed on Railway as its own service. The web chat UI is called **Desk**.
 
-**🌐 [Agencii](https://agencii.ai/)** - The official cloud platform for Agency Swarm deployments  
-**🔗 [GitHub App](https://github.com/apps/agencii)** - Automated deployment integration
+Started from the [Agency Swarm GitHub template](https://github.com/agency-ai-solutions/agency-github-template); the template's example agents have been replaced.
 
----
+## Agents
 
-## 🚀 Quick Start
+| Agent | Audience | Model | What it does |
+| --- | --- | --- | --- |
+| `chief_of_staff` | Internal (founder) | Claude Opus 4.8 | Scope and release manager for a multi-project portfolio. Sorts every idea into Must-have for beta / Cut for now / Out of scope, writes a one-line beta definition and the next 3 actions. `SaveScopePlan` writes plans to `plans/`. |
+| `beta_support` | External (testers) | Claude Haiku 4.5 | Support for testers of Asymmetry's pre-beta (asymmetria.io). Answers from `knowledge/` and the pre-beta disclosure only, logs bugs/questions/ideas to `feedback/beta-feedback.jsonl`, and can check Asymmetry's public status plus Railway deploys and logs. |
 
-### 1. Use This Template
+Shared background for both is in `shared_instructions.md`. For a public tester deployment, expose only `beta_support`.
 
-Click **"Use this template"** to create your own repository, or:
+### Beta Support tools
 
-```bash
-git clone https://github.com/your-username/agency-github-template.git
-cd agency-github-template
-```
+- `SearchKnowledgeBase` – searches `knowledge/*.md`
+- `LogBetaFeedback` – appends to the feedback log
+- `CheckAsymmetryStatus` – public HTTP status check (`ASYMMETRY_STATUS_URL`)
+- `CheckRailwayStatus`, `FetchRailwayLogs` – read-only Railway visibility (needs `RAILWAY_TOKEN`)
 
-> **🌐 For Production**: Sign up at [agencii.ai](https://agencii.ai/) and use this template for automated cloud deployment
-
-### 2. Install Dependencies
+## Run locally
 
 ```bash
 pip install -r requirements.txt
+cp .env.template .env      # set ANTHROPIC_API_KEY at minimum
+python agency.py           # terminal demo
+python main.py             # FastAPI: Desk chat UI at /, agency API under /my-agency/*
 ```
 
-### 3. Set Up Environment Variables
+## Environment
 
-Create a `.env` file in the root directory:
+See `.env.template`.
 
-```bash
-# Required
-OPENAI_API_KEY=your_openai_api_key_here
+- `ANTHROPIC_API_KEY` – required
+- `APP_TOKEN` – optional bearer token for the HTTP API
+- `RAILWAY_TOKEN`, `RAILWAY_PROJECT_ID` – optional, for Beta Support's Railway tools
+- `ASYMMETRY_STATUS_URL` – optional status check override
+- `PORT` – set by the host; defaults to 8080
 
-# Optional - Add any additional API keys your agents need
-# EXAMPLE_API_KEY=your_api_key_here
-```
+## Deploy
 
-### 4. Test the Example Agency
+Railway builds the `Dockerfile` (`railway.toml`) and runs `python -u main.py`. Connect the repo in the Railway dashboard; no GitHub token needed. This is its own Railway service, separate from Asymmetry.
 
-```bash
-python agency.py
-```
+## Building more agents
 
-This runs the example agency in terminal mode for testing.
-
-> **💡 Pro Tip**: For creating your own agency, open this template in [Cursor IDE](https://cursor.sh/) and use the AI assistant with the `.cursor/rules/workflow.mdc` file for automated agency creation!
-
----
-
-## 🏗️ Project Structure
-
-```
-agency-github-template/
-├── agency.py                 # Main entry point
-├── requirements.txt          # Python dependencies
-├── Dockerfile               # Container configuration
-├── .env                     # Environment variables (create this)
-├── example_agent/           # Your agency folder
-    ├── __init__.py
-    ├── example_agent.py
-    ├── instructions.md
-    ├── files/               # Local files accessible to the agent (via files_folder)
-    └── tools/
-        └── ExampleTool.py
-├── example_agent2/
-├── agency_manifesto.md  # Shared instructions
-├── requirements.txt
-├── .env
-└──...
-```
-
----
-
-## 🔧 Creating Your Own Agency
-
-### 🤖 **AI-Assisted Agency Creation with Cursor**
-
-This template includes **AI-powered agency creation** using Cursor IDE:
-
-1. **Open this project in Cursor IDE**
-
-2. **Use the AI Assistant** to create your agency by referencing:
-   ```
-   📁 .cursor/rules/workflow.mdc
-   ```
-3. **Simply ask the AI:**
-
-   > "Create a new agency using the .cursor workflow"
-
-   The AI will guide you through the complete 7-step process:
-
-   - ✅ PRD Creation
-   - ✅ Folder Structure Setup
-   - ✅ Tool Development
-   - ✅ Agent Creation
-   - ✅ Agency Configuration
-   - ✅ Testing & Validation
-   - ✅ Iteration & Refinement
-
-### 📋 **What the AI Will Do For You**
-
-The AI assistant will automatically:
-
-- Create proper folder structures
-- Generate agent classes and instructions
-- Build custom tools with full functionality
-- Set up communication flows
-- Create the main agency file
-- Test everything to ensure it works
-
-### 🚀 **Manual Alternative (Advanced Users)**
-
-If you prefer manual setup, replace the `ExampleAgency/` folder with your own agency structure following the Agency Swarm conventions.
-
-### Agency Structure Requirements
-
-Your agency must follow this structure:
-
-- **Agency Folder**: Contains all agents and manifesto
-- **Agent Folders**: Each agent has its own folder with:
-  - `AgentName.py` - Agent class definition
-  - `instructions.md` - Agent-specific instructions
-  - `tools/` - Folder containing agent tools
-- **agency_manifesto.md** - Shared instructions for all agents
-
----
-
-## 🚀 Production Deployment with Agencii
-
-### **🌐 Deploy to Agencii Cloud Platform**
-
-For production deployment, use the [Agencii](https://agencii.ai/) platform:
-
-#### **Step 1: Create Account & Use Template**
-
-1. **Sign up** at [agencii.ai](https://agencii.ai/)
-2. **Use this template** to create your repository
-3. **Develop your agency** using Cursor IDE with `.cursor` workflow
-
-#### **Step 2: Install GitHub App**
-
-1. **Install** the [Agencii GitHub App](https://github.com/apps/agencii)
-2. **Grant permissions** to your repository
-3. **Configure** environment variables in Agencii dashboard
-
-#### **Step 3: Deploy**
-
-1. **Push to main branch** - Agencii automatically detects and deploys
-2. **Monitor deployment** in your Agencii dashboard
-3. **Access your live agency** via provided endpoints
-
-### **🔄 Automatic Deployments**
-
-- **Auto-deploy** on every push to `main` branch
-- **Zero-downtime** deployments with rollback capability
-- **Environment management** through Agencii dashboard
-
----
-
-## 🔨 Development Workflow
-
-### **🎯 Recommended: AI-Assisted Development**
-
-1. **Open Cursor IDE** with this template
-2. **Ask the AI**: _"Create a new agency using the .cursor workflow"_
-3. **Follow the guided process** - the AI handles everything automatically
-4. **Test your agency**: `python agency.py`
-5. **Deploy to production**: Install [Agencii GitHub App](https://github.com/apps/agencii) and push to main
-
-### **⚙️ Manual Development (Advanced)**
-
-If you prefer hands-on development:
-
-1. **Create Tools**: Build agent tools in `tools/` folders
-2. **Configure Agents**: Write `instructions.md` and agent classes
-3. **Test Locally**: Run `python agency.py`
-4. **Deploy**: Push to your preferred platform
-
-The `.cursor/rules/workflow.mdc` file contains the complete development specifications for manual implementation.
-
----
-
-## 📚 Key Features
-
-- **🌐 Agencii Cloud Deploy**: One-click deployment to [Agencii platform](https://agencii.ai/)
-- **🤖 AI-Assisted Creation**: Built-in Cursor IDE workflow for automated agency development
-- **🔄 Auto-Deploy**: Automatic deployment on push to main branch
-- **🚀 Ready-to-Deploy**: Dockerfile and requirements included
-- **🔧 Modular Structure**: Easy to customize and extend
-- **🛠️ Example Implementation**: Complete working example
-- **📦 Container Ready**: Docker configuration for any platform
-- **🔒 Environment Management**: Secure API key handling via Agencii dashboard
-- **🧪 Local Testing**: Terminal demo for development
-- **📋 Guided Workflow**: 7-step process with AI assistance
-
----
-
-## 📖 Learn More
-
-- **[Agency Swarm Documentation](https://agency-swarm.ai/)**
-- **[Agency Swarm GitHub](https://github.com/VRSEN/agency-swarm)**
-
----
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
-
----
-
-## ⚡ Quick Tips
-
-- **Start Small**: Begin with 1-2 agents and expand
-- **Test Tools**: Each tool should work independently
-- **Clear Instructions**: Write detailed agent instructions
-- **Environment Setup**: Always use `.env` for API keys
-- **Documentation**: Update instructions as you develop
-
----
-
-**Ready to build your AI agency?** 🤖✨
-
-### 🌐 **Production Route (Recommended)**
-
-1. **Sign up** at [agencii.ai](https://agencii.ai/)
-2. **Use this template** to create your repository
-3. **Install** [Agencii GitHub App](https://github.com/apps/agencii)
-4. **Push to main** → Automatic deployment!
-
-### 🛠️ **Development Route**
-
-Open this template in **Cursor IDE** and ask the AI to create your agency using the `.cursor` workflow. The AI will handle everything from setup to testing automatically!
-
-For manual development, replace the `ExampleAgency` with your own implementation and start deploying intelligent agent systems!
+`AGENTS.md`, `CLAUDE.md`, `.claude/agents/` and `.cursor/` are the template's agency-builder workflow (PRD → tools → agents → testing). Start from `.cursor/rules/workflow.mdc`.
